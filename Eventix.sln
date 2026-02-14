@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36327.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eventix", "Eventix\Eventix.csproj", "{A3FF8233-D721-401C-9616-28E4365EA917}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A3FF8233-D721-401C-9616-28E4365EA917}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3FF8233-D721-401C-9616-28E4365EA917}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3FF8233-D721-401C-9616-28E4365EA917}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3FF8233-D721-401C-9616-28E4365EA917}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {755A0509-7F75-4E2A-A1CA-3789DDD8741F}
+	EndGlobalSection
+EndGlobal

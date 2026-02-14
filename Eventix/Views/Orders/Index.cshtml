@@ -1,0 +1,107 @@
+﻿@using Eventix.Models
+@model IEnumerable<Eventix.Models.Order>
+@{
+    ViewData["Title"] = "My Orders";
+    var isAdmin = (bool)ViewBag.IsAdmin;
+}
+
+<div class="container mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>@(isAdmin ? "All Orders" : "My Orders")</h2>
+        <a asp-controller="Events" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-calendar-event"></i> Browse Events
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order #</th>
+                        @if (isAdmin)
+                        {
+                            <th>Customer</th>
+                        }
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="@(isAdmin ? 7 : 6)" class="text-center p-4">
+                                <p class="mb-2">No orders found.</p>
+                                <a asp-controller="Events" asp-action="Index" class="btn btn-primary btn-sm">
+                                    Browse Events
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.Id</strong></td>
+                                @if (isAdmin)
+                                {
+                                    <td>@order.User?.UserName</td>
+                                }
+                                <td>@order.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                <td>@order.OrderItems?.Count() items</td>
+                                <td><strong>@order.TotalPrice.ToString("C")</strong></td>
+                                <td>
+                                    @switch (order.Status)
+                                    {
+                                        case Order.OrderStatus.Pending:  // ← Add "Order."
+                                            <span class="badge bg-warning">Pending</span>
+                                            break;
+                                        case Order.OrderStatus.Paid:
+                                            <span class="badge bg-success">Paid</span>
+                                            break;
+                                        case Order.OrderStatus.Cancelled:
+                                            <span class="badge bg-secondary">Cancelled</span>
+                                            break;
+                                        case Order.OrderStatus.Failed:
+                                            <span class="badge bg-danger">Failed</span>
+                                            break;
+                                        case Order.OrderStatus.Refunded:
+                                            <span class="badge bg-info">Refunded</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@order.Id"
+                                       class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

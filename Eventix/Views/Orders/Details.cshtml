@@ -1,0 +1,152 @@
+﻿@model Eventix.Models.Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+
+<div class="container mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h2 class="mb-0">Order #@Model.Id</h2>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Order Information</h5>
+                    <dl class="row">
+                        <dt class="col-sm-4">Order Date:</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToString("dddd, MMMM dd, yyyy 'at' hh:mm tt")</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            @switch (Model.Status)
+                            {
+                                case Order.OrderStatus.Pending:
+                                    <span class="badge bg-warning fs-6">Pending</span>
+                                    break;
+                                case Order.OrderStatus.Paid:
+                                    <span class="badge bg-success fs-6">Paid</span>
+                                    break;
+                                case Order.OrderStatus.Cancelled:
+                                    <span class="badge bg-secondary fs-6">Cancelled</span>
+                                    break;
+                                case Order.OrderStatus.Failed:
+                                    <span class="badge bg-danger fs-6">Failed</span>
+                                    break;
+                                case Order.OrderStatus.Refunded:
+                                    <span class="badge bg-info fs-6">Refunded</span>
+                                    break;
+                            }
+                        </dd>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <dt class="col-sm-4">Customer:</dt>
+                            <dd class="col-sm-8">@Model.User?.UserName</dd>
+                        }
+                    </dl>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h5>Total Amount</h5>
+                    <h2 class="text-success">@Model.TotalPrice.ToString("C")</h2>
+                </div>
+            </div>
+
+            <hr />
+
+            <h5>Order Items</h5>
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Event</th>
+                        <th>Ticket Type</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.Ticket.Event.Title</strong><br />
+                                <small class="text-muted">
+                                    @item.Ticket.Event.StartDate.ToString("dd MMM yyyy") |
+                                    @item.Ticket.Event.Location
+                                </small>
+                            </td>
+                            <td>@item.Ticket.Type</td>
+                            <td>@item.Price.ToString("C")</td>
+                            <td>@item.Quantity</td>
+                            <td><strong>@item.Subtotal.ToString("C")</strong></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                        <td><strong>@Model.TotalPrice.ToString("C")</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="d-flex gap-2 mt-4">
+                @if (Model.Status == Order.OrderStatus.Pending)
+                {
+                    <form method="post" asp-action="Cancel" asp-route-id="@Model.Id" class="d-inline">
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to cancel this order?')">
+                            <i class="bi bi-x-circle"></i> Cancel Order
+                        </button>
+                    </form>
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-warning dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown">
+                            <i class="bi bi-gear"></i> Update Status
+                        </button>
+                        <ul class="dropdown-menu">
+                            @foreach (Order.OrderStatus status in Enum.GetValues(typeof(Order.OrderStatus)))
+                            {
+                                @if (status != Model.Status)
+                                {
+                                    <li>
+                                        <form method="post" asp-action="UpdateStatus" asp-route-id="@Model.Id">
+                                            <input type="hidden" name="status" value="@status" />
+                                            <button type="submit" class="dropdown-item">
+                                                @status
+                                            </button>
+                                        </form>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

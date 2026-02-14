@@ -1,0 +1,54 @@
+﻿@model Eventix.Models.Ticket
+@{
+    ViewData["Title"] = "Ticket Details";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h2 class="mb-0">@Model.Type Ticket</h2>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Event</dt>
+                <dd class="col-sm-9">
+                    <a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">
+                        @Model.Event.Title
+                    </a>
+                </dd>
+
+                <dt class="col-sm-3">Ticket Type</dt>
+                <dd class="col-sm-9">@Model.Type</dd>
+
+                <dt class="col-sm-3">Price</dt>
+                <dd class="col-sm-9"><strong>@Model.Price.ToString("C")</strong></dd>
+
+                <dt class="col-sm-3">Available Quantity</dt>
+                <dd class="col-sm-9">
+                    <span class="badge bg-info fs-6">@Model.Quantity tickets</span>
+                </dd>
+
+                <dt class="col-sm-3">Created</dt>
+                <dd class="col-sm-9">@Model.CreatedDate.ToString("dddd, MMMM dd, yyyy 'at' hh:mm tt")</dd>
+
+                <dt class="col-sm-3">Event Location</dt>
+                <dd class="col-sm-9">@Model.Event.Location</dd>
+
+                <dt class="col-sm-3">Event Date</dt>
+                <dd class="col-sm-9">@Model.Event.StartDate.ToString("dddd, MMMM dd, yyyy 'at' hh:mm tt")</dd>
+            </dl>
+
+            <div class="d-flex gap-2 mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+                <a asp-action="Index" asp-route-eventId="@Model.EventId" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Tickets
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
